@@ -236,7 +236,19 @@ class Generator(SchemaVisitor[Any]):
     def visit_datetime(self, schema: DateTimeSchema, **kwargs: Any) -> datetime:
         if schema.props.value is not Nil:
             return schema.props.value
-        return datetime.utcnow()
+
+        if (schema.props.min is Nil) and (schema.props.max is Nil):
+            return datetime.utcnow()
+
+        min_value = schema.props.min if (schema.props.min is not Nil) else datetime.min
+        max_value = schema.props.max if (schema.props.max is not Nil) else datetime.max
+
+        delta = max_value - min_value
+        microseconds = (
+            (delta.days * 24 * 60 * 60 + delta.seconds) * 1_000_000
+            + delta.microseconds
+        )
+        return min_value + timedelta(microseconds=self._random.random_int(0, microseconds))
 
     def visit_uuid4(self, schema: UUID4Schema, **kwargs: Any) -> UUID:
         if schema.props.value is not Nil:
