@@ -430,6 +430,14 @@ class Validator(SchemaVisitor[ValidationResult]):
             if error := self._validate_value(path, value, schema.props.value):
                 return result.add_error(error)
 
+        if schema.props.min is not Nil:
+            if value < schema.props.min:
+                result.add_error(MinValueValidationError(path, value, schema.props.min))
+
+        if schema.props.max is not Nil:
+            if value > schema.props.max:
+                result.add_error(MaxValueValidationError(path, value, schema.props.max))
+
         return result
 
     def visit_uuid4(self, schema: UUID4Schema, *,

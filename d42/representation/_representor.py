@@ -214,6 +214,12 @@ class Representor(SchemaVisitor[str]):
         if schema.props.value is not Nil:
             r += f"({schema.props.value!r})"
 
+        if schema.props.min is not Nil:
+            r += f".min({schema.props.min!r})"
+
+        if schema.props.max is not Nil:
+            r += f".max({schema.props.max!r})"
+
         return r
 
     def visit_date(self, schema: DateSchema, *, indent: int = 0, **kwargs: Any) -> str:
